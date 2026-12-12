@@ -2,47 +2,109 @@
 {% block title %}Student Dashboard{% endblock %}
 {% block content %}
 {% set badge = {'Pending':'bg-[#4A1C17] text-[#FF8A7A]','In Progress':'bg-[#3E2457] text-[#D8B4FE]','Resolved':'bg-[#193014] text-[#8CD976]'} %}
+{% set accent = {'Pending':'#FF8A7A','In Progress':'#D8B4FE','Resolved':'#8CD976'} %}
+
+<style>
+  .stat{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:transform .2s,border-color .2s}
+  .stat:hover{transform:translateY(-1px);border-color:#44483C}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+  .stat .ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);flex-shrink:0}
+  .cmp{position:relative;border-radius:10px;background:#171A13;border:1px solid #282D22;padding:8px 12px 8px 15px;transition:border-color .2s,background .2s,transform .2s}
+  .cmp::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+  .cmp:hover{border-color:#3B4132;background:#1A1D16;transform:translateX(2px)}
+  .dash-grid{row-gap:20px}
+  @media (min-width:1024px){.dash-grid{column-gap:64px!important}.dash-right{padding-left:0}}
+  .no-sb{scrollbar-width:none;-ms-overflow-style:none}
+  .no-sb::-webkit-scrollbar{display:none;width:0;height:0}
+  .new-form:focus-within{border-color:#B7D98B55;box-shadow:0 0 0 1px #B7D98B22,0 0 24px #B7D98B14}
+  .new-form{transition:border-color .25s,box-shadow .25s}
+  .new-form .inp{padding-top:6px;padding-bottom:6px;font-size:13px;line-height:1.3}
+  .new-form select.inp,.new-form input.inp{height:34px}
+  .new-form textarea.inp{resize:none}
+  .sub-btn{transition:filter .15s,transform .1s}
+  .sub-btn:hover{filter:brightness(1.07)}
+  .sub-btn:active{transform:scale(.99)}
+</style>
 
 <h1 class="text-[22px] font-bold shrink-0">Submit &amp; Track My Complaints</h1>
 
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
-  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">Total</div><div class="text-[22px] font-bold">{{ complaints|length }}</div></div>
-  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">Pending</div><div class="text-[22px] font-bold">{{ counts['Pending'] }}</div></div>
-  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">In Progress</div><div class="text-[22px] font-bold">{{ counts['In Progress'] }}</div></div>
-  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">Resolved</div><div class="text-[22px] font-bold">{{ counts['Resolved'] }}</div></div>
+  <div class="box stat px-4 py-2" style="--c:#B7D98B">
+    <div><div class="text-[12px] text-[#A4A99B]">Total</div><div class="text-[22px] font-bold leading-tight">{{ complaints|length }}</div></div>
+    <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+  </div>
+  <div class="box stat px-4 py-2" style="--c:#FF8A7A">
+    <div><div class="text-[12px] text-[#A4A99B]">Pending</div><div class="text-[22px] font-bold leading-tight">{{ counts['Pending'] }}</div></div>
+    <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+  </div>
+  <div class="box stat px-4 py-2" style="--c:#D8B4FE">
+    <div><div class="text-[12px] text-[#A4A99B]">In Progress</div><div class="text-[22px] font-bold leading-tight">{{ counts['In Progress'] }}</div></div>
+    <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+  </div>
+  <div class="box stat px-4 py-2" style="--c:#8CD976">
+    <div><div class="text-[12px] text-[#A4A99B]">Resolved</div><div class="text-[22px] font-bold leading-tight">{{ counts['Resolved'] }}</div></div>
+    <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></svg></span>
+  </div>
 </section>
 
-<section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-4">
-  <form method="POST" action="{{ url_for('submit_complaint') }}" class="box lg:col-span-5 lg:min-h-0 p-4 flex flex-col gap-3 overflow-y-auto">
-    <h2 class="text-[16px] font-semibold shrink-0">New Complaint</h2>
+<section class="dash-grid flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-5">
+  <!-- New complaint form -->
+  <form method="POST" action="{{ url_for('submit_complaint') }}" class="box new-form no-sb lg:col-span-5 lg:min-h-0 fit-h px-4 py-3 flex flex-col gap-2 overflow-y-auto">
+    <h2 class="text-[16px] font-semibold shrink-0 flex items-center gap-2">
+      <span class="w-6 h-6 rounded-md bg-[#B7D98B1F] text-[#B7D98B] inline-flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      New Complaint
+    </h2>
     <label class="flex flex-col gap-1 text-[12px] font-semibold shrink-0">Facility Category
       <select name="category" class="inp">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
     <label class="flex flex-col gap-1 text-[12px] font-semibold shrink-0">Title
       <input name="title" class="inp" required minlength="3" maxlength="100" placeholder="e.g. Projector not working"></label>
     <label class="flex flex-col gap-1 text-[12px] font-semibold shrink-0">Block &amp; Room
       <input name="location" class="inp" required maxlength="80" placeholder="Block B · Room 104"></label>
-    <label class="flex-1 min-h-[70px] flex flex-col gap-1 text-[12px] font-semibold">Fault Description
-      <textarea name="description" class="inp flex-1 min-h-0" required minlength="10" maxlength="500" placeholder="Describe the problem (at least 10 characters)"></textarea></label>
-    <button type="submit" class="h-10 rounded-md bg-[#B7D98B] text-[#1B3300] text-[13px] font-semibold shrink-0">Submit Complaint</button>
+    <label class="flex-1 min-h-[64px] flex flex-col gap-1 text-[12px] font-semibold">
+      <span class="flex items-center justify-between">Fault Description<span id="desc-count" class="mono text-[11px] font-normal text-[#A4A99B]">0/500</span></span>
+      <textarea id="desc-box" name="description" class="inp flex-1 min-h-0" required minlength="10" maxlength="500" placeholder="Describe the problem (at least 10 characters)"></textarea></label>
+    <button type="submit" class="sub-btn h-9 rounded-md bg-[#B7D98B] text-[#1B3300] text-[13px] font-semibold shrink-0 inline-flex items-center justify-center gap-2">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+      Submit Complaint
+    </button>
   </form>
 
-  <div class="box lg:col-span-7 lg:min-h-0 p-4 flex flex-col gap-2">
-    <h2 class="text-[16px] font-semibold shrink-0">My Complaints</h2>
-    <div class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 max-h-[60vh] lg:max-h-none">
+  <!-- My complaints: no outer card, only individual complaint cards -->
+  <div class="dash-right lg:col-span-7 lg:min-h-0 fit-h flex flex-col gap-2">
+    <div class="flex items-center justify-between shrink-0 px-1">
+      <h2 class="text-[16px] font-semibold">My Complaints</h2>
+      <span class="mono text-[11px] px-2 py-0.5 rounded-full bg-[#1E211A] border border-[#282D22] text-[#A4A99B]">{{ complaints|length }}</span>
+    </div>
+    <div class="no-sb flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 max-h-[60vh] fit-mh">
       {% for c in complaints %}
-      <div class="rounded-md bg-[#171A13] border border-[#282D22] px-3 py-2">
+      <div class="cmp" style="--c:{{ accent[c['status']] }}">
         <div class="flex items-center justify-between gap-2">
           <span class="mono text-[12px] text-[#A4A99B]">CMP-{{ '%04d'|format(c['complaint_id']) }} · {{ c['category'] }}</span>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ badge[c['status']] }}">{{ c['status'] }}</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ badge[c['status']] }}"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{{ c['status'] }}</span>
         </div>
-        <div class="text-[13px] font-semibold mt-1">{{ c['title'] }}</div>
-        <p class="text-[13px] mt-1">{{ c['description'] }}</p>
-        <div class="mono text-[11px] text-[#A4A99B] mt-1">{{ c['location'] }} · {{ c['created_at'] }}</div>
+        <div class="text-[13px] font-semibold mt-0.5">{{ c['title'] }}</div>
+        <p class="text-[12.5px] leading-snug mt-0.5 text-[#D3D7C8] break-words">{{ c['description'] }}</p>
+        <div class="mono text-[11px] text-[#A4A99B] mt-1 flex items-center gap-1.5">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {{ c['location'] }} · {{ c['created_at'] }}
+        </div>
       </div>
       {% else %}
-      <p class="text-[13px] text-[#A4A99B] py-6 text-center">You have not submitted any complaints yet.</p>
+      <div class="flex flex-col items-center justify-center gap-2 py-10 text-center">
+        <span class="w-11 h-11 rounded-full bg-[#1E211A] border border-[#282D22] text-[#A4A99B] inline-flex items-center justify-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></span>
+        <p class="text-[13px] text-[#A4A99B]">You have not submitted any complaints yet.</p>
+      </div>
       {% endfor %}
     </div>
   </div>
 </section>
+
+<script>
+  (function(){
+    var box=document.getElementById('desc-box'), out=document.getElementById('desc-count');
+    if(!box||!out) return;
+    function upd(){ out.textContent=box.value.length+'/500'; }
+    box.addEventListener('input',upd); upd();
+  })();
+</script>
 {% endblock %}

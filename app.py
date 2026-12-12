@@ -14,6 +14,12 @@ init_db()
 
 # ---------- Helpers ----------
 
+def forget_login():
+    """Log the user out but keep flash messages (e.g. 'Registration successful')."""
+    for key in ("user_id", "full_name", "reg_no", "role"):
+        session.pop(key, None)
+
+
 def login_required(role=None):
     """Protect a route. Optionally restrict it to one role."""
     def decorator(f):
@@ -24,7 +30,7 @@ def login_required(role=None):
                 return redirect(url_for("login"))
             if role and session.get("role") != role:
                 flash("You are not allowed to view that page.", "danger")
-                return redirect(url_for("index"))
+                return redirect(url_for("home"))
             return f(*args, **kwargs)
         return wrapper
     return decorator
@@ -34,6 +40,13 @@ def login_required(role=None):
 
 @app.route("/")
 def index():
+    """Entry point: opening the site always shows the login page."""
+    forget_login()
+    return redirect(url_for("login"))
+
+
+@app.route("/home")
+def home():
     """Send each logged-in user to the dashboard that matches their role."""
     if "user_id" not in session:
         return redirect(url_for("login"))
@@ -81,9 +94,10 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    # Already logged in -> go straight to the right dashboard
-    if "user_id" in session:
-        return redirect(url_for("index"))
+    # Opening or refreshing the login page always starts a fresh login:
+    # any old session is dropped instead of jumping to a dashboard.
+    if request.method == "GET":
+        forget_login()
 
     if request.method == "POST":
         identifier = request.form.get("identifier", "").strip()   # reg no OR email
@@ -117,7 +131,7 @@ def login():
             session["reg_no"] = user["reg_no"]
             session["role"] = user["role"]
             # student -> student_dashboard, admin -> admin_dashboard
-            return redirect(url_for("index"))
+            return redirect(url_for("home"))
 
         return render_template("login.html", active_tab=login_as,
                                identifier=identifier)

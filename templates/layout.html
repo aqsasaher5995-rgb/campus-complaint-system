@@ -12,19 +12,64 @@
   .inp{width:100%;height:38px;padding:0 12px;border-radius:6px;border:1px solid #282D22;background:#070805;color:#E3E5DD;font-size:13px;outline:none}
   .inp:focus{border-color:#B7D98B}
   textarea.inp{height:auto;padding:10px 12px;resize:none}
+
+  /* ---------- CampusPulse unique header ---------- */
+  .cp-wrap{padding:12px 24px 0;flex-shrink:0}
+  .cp-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;
+    padding:8px 14px;border-radius:14px;background:#11140E;
+    border:1px solid #2A3022;overflow:hidden}
+
+  .cp-brand{position:relative;display:flex;align-items:center;gap:12px;min-width:0}
+  .cp-logo{position:relative;width:38px;height:38px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font:700 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.5px;color:#1E3700;
+    background:#AFD186}
+  .cp-title{display:block;font-weight:700;font-size:16px;letter-spacing:-.2px;line-height:1.1;
+    color:#F2F5EA}
+  .cp-title b{font-weight:800}
+  .cp-sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:#A4A99B}
+  .cp-live{width:6px;height:6px;border-radius:50%;background:#8CD976;flex-shrink:0}
+
+  .cp-right{position:relative;display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .cp-user{display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:999px;background:#10120E;border:1px solid #2A3022}
+  .cp-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:13px;color:#1E3700;background:#AFD186}
+  .cp-name{font-size:14px;font-weight:600;color:#E8EBDD;line-height:1.1}
+  .cp-out{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:600;
+    color:#FFB4A8;background:rgba(255,138,122,.08);border:1px solid rgba(255,138,122,.28);text-decoration:none;
+    transition:background .2s,color .2s,border-color .2s}
+  .cp-out:hover{background:#FF8A7A;color:#2B0A05;border-color:#FF8A7A}
+  @media (max-width:640px){.cp-wrap{padding:10px 16px 0}.cp-sub,.cp-name{display:none}.cp-user{padding-right:4px}}
+
+  /* ---------- layout helpers used by the dashboard (work without rebuilding tailwind.css) ---------- */
+  .no-sb{scrollbar-width:none;-ms-overflow-style:none}
+  .no-sb::-webkit-scrollbar{display:none;width:0;height:0}
+  @media (min-width:1024px){.fit-h{height:100%}.fit-mh{max-height:100%}}
 </style>
 </head>
 <body class="text-[#E3E5DD] antialiased min-h-dvh lg:h-dvh flex flex-col lg:overflow-hidden">
-<header class="px-6 py-3 border-b border-[#282D22] flex flex-wrap items-center justify-between gap-3 shrink-0">
-  <div class="leading-tight">
-    <div class="text-[14px] font-semibold">CampusPulse CUI</div>
-    <div class="mono text-[11px] text-[#A4A99B]">Campus Complaint &amp; Maintenance System</div>
-  </div>
-  <div class="flex items-center gap-2 text-[12px]">
-    <span class="mono px-3 py-1 rounded-md box text-[#A4A99B]">{{ session.get('full_name') }} · {{ session.get('role') }}</span>
-    <a href="{{ url_for('logout') }}" class="px-3 py-1 rounded-md box hover:bg-[#171A13]">Sign Out</a>
-  </div>
-</header>
+
+<div class="cp-wrap">
+  <header class="cp-head">
+    <div class="cp-brand">
+      <span class="cp-logo" aria-hidden="true">CUI</span>
+      <div style="min-width:0">
+        <span class="cp-title">Campus<b>Pulse</b> CUI</span>
+        <span class="cp-sub"><i class="cp-live"></i>Campus Complaint &amp; Maintenance System</span>
+      </div>
+    </div>
+
+    <div class="cp-right">
+      <div class="cp-user">
+        <span class="cp-avatar">{{ (session.get('full_name') or 'U')[:1]|upper }}</span>
+        <div class="cp-name">{{ session.get('full_name') }}</div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="cp-out">
+        Sign Out
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      </a>
+    </div>
+  </header>
+</div>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
 {% if messages %}<div class="px-6 pt-3 shrink-0">
