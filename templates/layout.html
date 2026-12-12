@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} — CampusPulse CUI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}">
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0A0C08}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .box{background:#11140E;border:1px solid #282D22;border-radius:8px}
+  .inp{width:100%;height:38px;padding:0 12px;border-radius:6px;border:1px solid #282D22;background:#070805;color:#E3E5DD;font-size:13px;outline:none}
+  .inp:focus{border-color:#B7D98B}
+  textarea.inp{height:auto;padding:10px 12px;resize:none}
+</style>
+</head>
+<body class="text-[#E3E5DD] antialiased min-h-dvh lg:h-dvh flex flex-col lg:overflow-hidden">
+<header class="px-6 py-3 border-b border-[#282D22] flex flex-wrap items-center justify-between gap-3 shrink-0">
+  <div class="leading-tight">
+    <div class="text-[14px] font-semibold">CampusPulse CUI</div>
+    <div class="mono text-[11px] text-[#A4A99B]">Campus Complaint &amp; Maintenance System</div>
+  </div>
+  <div class="flex items-center gap-2 text-[12px]">
+    <span class="mono px-3 py-1 rounded-md box text-[#A4A99B]">{{ session.get('full_name') }} · {{ session.get('role') }}</span>
+    <a href="{{ url_for('logout') }}" class="px-3 py-1 rounded-md box hover:bg-[#171A13]">Sign Out</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="px-6 pt-3 shrink-0">
+  {% for category, message in messages %}
+  <div class="text-[12.5px] px-3 py-2 rounded-md mb-1 border {{ 'border-[#2C5222] bg-[#193014] text-[#8CD976]' if category == 'success' else 'border-[#5A2A24] bg-[#2A1512] text-[#FF8A7A]' }}">{{ message }}</div>
+  {% endfor %}
+</div>{% endif %}
+{% endwith %}
+
+<main class="flex-1 min-h-0 px-6 py-3 flex flex-col gap-3">{% block content %}{% endblock %}</main>
+
+<footer class="px-6 py-2 border-t border-[#282D22] text-[11.5px] text-[#A4A99B] shrink-0">
+  CSE-494 Software Project Management · COMSATS University Islamabad, Sahiwal Campus
+</footer>
+</body>
+</html>

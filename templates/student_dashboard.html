@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+{% set badge = {'Pending':'bg-[#4A1C17] text-[#FF8A7A]','In Progress':'bg-[#3E2457] text-[#D8B4FE]','Resolved':'bg-[#193014] text-[#8CD976]'} %}
+
+<h1 class="text-[22px] font-bold shrink-0">Submit &amp; Track My Complaints</h1>
+
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
+  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">Total</div><div class="text-[22px] font-bold">{{ complaints|length }}</div></div>
+  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">Pending</div><div class="text-[22px] font-bold">{{ counts['Pending'] }}</div></div>
+  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">In Progress</div><div class="text-[22px] font-bold">{{ counts['In Progress'] }}</div></div>
+  <div class="box px-4 py-2"><div class="text-[12px] text-[#A4A99B]">Resolved</div><div class="text-[22px] font-bold">{{ counts['Resolved'] }}</div></div>
+</section>
+
+<section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-4">
+  <form method="POST" action="{{ url_for('submit_complaint') }}" class="box lg:col-span-5 lg:min-h-0 p-4 flex flex-col gap-3 overflow-y-auto">
+    <h2 class="text-[16px] font-semibold shrink-0">New Complaint</h2>
+    <label class="flex flex-col gap-1 text-[12px] font-semibold shrink-0">Facility Category
+      <select name="category" class="inp">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label class="flex flex-col gap-1 text-[12px] font-semibold shrink-0">Title
+      <input name="title" class="inp" required minlength="3" maxlength="100" placeholder="e.g. Projector not working"></label>
+    <label class="flex flex-col gap-1 text-[12px] font-semibold shrink-0">Block &amp; Room
+      <input name="location" class="inp" required maxlength="80" placeholder="Block B · Room 104"></label>
+    <label class="flex-1 min-h-[70px] flex flex-col gap-1 text-[12px] font-semibold">Fault Description
+      <textarea name="description" class="inp flex-1 min-h-0" required minlength="10" maxlength="500" placeholder="Describe the problem (at least 10 characters)"></textarea></label>
+    <button type="submit" class="h-10 rounded-md bg-[#B7D98B] text-[#1B3300] text-[13px] font-semibold shrink-0">Submit Complaint</button>
+  </form>
+
+  <div class="box lg:col-span-7 lg:min-h-0 p-4 flex flex-col gap-2">
+    <h2 class="text-[16px] font-semibold shrink-0">My Complaints</h2>
+    <div class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 max-h-[60vh] lg:max-h-none">
+      {% for c in complaints %}
+      <div class="rounded-md bg-[#171A13] border border-[#282D22] px-3 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="mono text-[12px] text-[#A4A99B]">CMP-{{ '%04d'|format(c['complaint_id']) }} · {{ c['category'] }}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ badge[c['status']] }}">{{ c['status'] }}</span>
+        </div>
+        <div class="text-[13px] font-semibold mt-1">{{ c['title'] }}</div>
+        <p class="text-[13px] mt-1">{{ c['description'] }}</p>
+        <div class="mono text-[11px] text-[#A4A99B] mt-1">{{ c['location'] }} · {{ c['created_at'] }}</div>
+      </div>
+      {% else %}
+      <p class="text-[13px] text-[#A4A99B] py-6 text-center">You have not submitted any complaints yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

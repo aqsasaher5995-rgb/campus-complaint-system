@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+{% set badge = {'Pending':'bg-[#4A1C17] text-[#FF8A7A]','In Progress':'bg-[#3E2457] text-[#D8B4FE]','Resolved':'bg-[#193014] text-[#8CD976]'} %}
+
+<h1 class="text-[22px] font-bold shrink-0">Admin Dashboard</h1>
+
+<section class="box p-3 shrink-0">
+  <h2 class="text-[14px] font-semibold mb-2">Complaint Summary</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-2">
+    <div><div class="text-[12px] text-[#A4A99B]">Total</div><div class="text-[20px] font-bold">{{ complaints|length }}</div></div>
+    {% for s in statuses %}<div><div class="text-[12px] text-[#A4A99B]">{{ s }}</div><div class="text-[20px] font-bold">{{ counts[s] }}</div></div>{% endfor %}
+  </div>
+  <div class="flex flex-wrap gap-2 text-[12px]">
+    {% for cat, n in by_category.items() %}<span class="mono px-2.5 py-1 rounded-full bg-[#171A13] border border-[#282D22]">{{ cat }}: {{ n }}</span>{% endfor %}
+  </div>
+</section>
+
+<section class="box flex-1 min-h-0 p-3 flex flex-col gap-2">
+  <h2 class="text-[14px] font-semibold shrink-0">All Complaints</h2>
+  <div class="flex-1 min-h-0 overflow-auto max-h-[60vh] lg:max-h-none">
+    <table class="w-full text-[12.5px] text-left">
+      <thead class="text-[#A4A99B] sticky top-0 bg-[#11140E]"><tr>
+        <th class="py-1.5 pr-3">ID</th><th class="pr-3">Student</th><th class="pr-3">Category</th><th class="pr-3">Location</th><th class="pr-3">Description</th><th class="pr-3">Status</th><th>Update</th></tr></thead>
+      <tbody>
+      {% for c in complaints %}
+        <tr class="border-t border-[#282D22] align-top">
+          <td class="py-2 pr-3 mono">CMP-{{ '%04d'|format(c['complaint_id']) }}</td>
+          <td class="pr-3">{{ c['full_name'] }}<div class="mono text-[11px] text-[#A4A99B]">{{ c['reg_no'] }}</div></td>
+          <td class="pr-3">{{ c['category'] }}</td>
+          <td class="pr-3">{{ c['location'] }}</td>
+          <td class="pr-3 max-w-[260px]"><div class="font-semibold">{{ c['title'] }}</div>{{ c['description'] }}</td>
+          <td class="pr-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ badge[c['status']] }}">{{ c['status'] }}</span></td>
+          <td><form method="POST" action="{{ url_for('update_status', complaint_id=c['complaint_id']) }}" class="flex gap-1">
+            <select name="status" class="inp !h-8 !w-auto !text-[12px]">{% for s in statuses %}<option {{ 'selected' if s == c['status'] }}>{{ s }}</option>{% endfor %}</select>
+            <button class="h-8 px-3 rounded-md bg-[#B7D98B] text-[#1B3300] text-[12px] font-semibold">Update</button></form></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="py-6 text-center text-[#A4A99B]">No complaints have been submitted yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

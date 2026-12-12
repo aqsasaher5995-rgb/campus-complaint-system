@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — CampusPulse CUI Sahiwal</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}">
+<style>
+.ic{width:1em;height:1em;display:inline-block;flex-shrink:0}
+.logo-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;background:#fff;color:#1E3700;font-weight:700;font-family:ui-monospace,Consolas,monospace;flex-shrink:0}
+[hidden]{display:none!important}
+.fld{width:100%;height:38px;padding:0 12px;border-radius:4px;border:1px solid #44483C;background:#0D0F0A;font-size:13px;color:#E3E3DA;outline:none}
+.fld:focus{border-color:#AFD186;box-shadow:0 0 0 2px rgba(175,209,134,.25)}
+.fld::placeholder{color:rgba(196,200,184,.5)}
+
+#lamp-room{--lamp-accent:#AFD186;--lamp-on-accent:#1E3700;--lamp-glow-rgb:175,209,134;--teddy-fur:#7A9E52;--teddy-fur-dark:#587838;--teddy-muzzle:#D4E8BA;--teddy-cheek:#9FD16B}
+#lamp-room.lamp-color-2{--lamp-accent:#7CC4FA;--lamp-on-accent:#082D4D;--lamp-glow-rgb:124,196,250;--teddy-fur:#4B95D1;--teddy-fur-dark:#316FA3;--teddy-muzzle:#CBE8FF;--teddy-cheek:#7AC4FA}
+#lamp-room.lamp-color-3{--lamp-accent:#F5C451;--lamp-on-accent:#3D2900;--lamp-glow-rgb:245,196,81;--teddy-fur:#D49E2A;--teddy-fur-dark:#A67612;--teddy-muzzle:#FCE7B2;--teddy-cheek:#F7C245}
+
+.lamp-cone,.lamp-floor-glow,.lamp-bulb-glow,.lamp-motes{transition:opacity 500ms cubic-bezier(.2,0,0,1),transform 500ms cubic-bezier(.2,0,0,1)}
+.lamp-off .lamp-cone,.lamp-off .lamp-floor-glow,.lamp-off .lamp-bulb-glow,.lamp-off .lamp-motes{opacity:0}
+.lamp-off .lamp-cone{transform:scaleY(.9)}
+.lamp-reveal{opacity:1;transform:translateY(0);transition:opacity 480ms cubic-bezier(.2,0,0,1) 80ms,transform 480ms cubic-bezier(.2,0,0,1) 80ms}
+.lamp-off .lamp-reveal{opacity:0;pointer-events:none;transform:translateY(16px)}
+.lamp-stage{transition:transform 520ms cubic-bezier(.2,0,0,1)}
+@media (min-width:1024px){.lamp-off .lamp-stage{transform:translateX(52%)}}
+.lamp-card{border-color:rgba(var(--lamp-glow-rgb),.55);background-color:#141612;transition:opacity 420ms cubic-bezier(.2,0,0,1),border-color 420ms cubic-bezier(.2,0,0,1)}
+.lamp-off .lamp-card{opacity:0;border-color:#44483C}
+.lamp-accent-bg{background-color:var(--lamp-accent)!important;color:var(--lamp-on-accent)!important;transition:background-color 420ms cubic-bezier(.2,0,0,1),color 420ms cubic-bezier(.2,0,0,1)}
+.lamp-accent-text{color:var(--lamp-accent)!important;transition:color 420ms cubic-bezier(.2,0,0,1)}
+.lamp-off .lamp-accent-bg{background-color:#292B25!important;color:#C4C8B8!important;border-color:#44483C!important}
+.lamp-off .lamp-accent-text{color:#C4C8B8!important}
+
+#lamp-cord-group{transform-box:fill-box;transform-origin:top center;transition:transform 140ms ease-out;outline:none}
+#lamp-cord-group:active{transform:translateY(14px)}
+@keyframes pullCordBounce{0%{transform:translateY(0)}35%{transform:translateY(28px)}72%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+.cord-pulling{animation:pullCordBounce 420ms cubic-bezier(.2,0,0,1)}
+@keyframes floatMote{0%,100%{transform:translateY(0) translateX(0);opacity:.25}50%{transform:translateY(-18px) translateX(8px);opacity:.85}}
+.mote-1{animation:floatMote 4.5s ease-in-out infinite}.mote-2{animation:floatMote 5.8s ease-in-out .9s infinite}.mote-3{animation:floatMote 4.1s ease-in-out 1.7s infinite}.mote-4{animation:floatMote 6.2s ease-in-out .4s infinite}.mote-5{animation:floatMote 5s ease-in-out 2.2s infinite}
+
+@keyframes teddyBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.teddy-fur-fill{fill:var(--teddy-fur);transition:fill 420ms}.teddy-fur-dark-fill{fill:var(--teddy-fur-dark);transition:fill 420ms}
+.teddy-muzzle-fill{fill:var(--teddy-muzzle);transition:fill 420ms}.teddy-cheek-fill{fill:var(--teddy-cheek);transition:fill 420ms}
+.teddy-accent-fill{fill:var(--lamp-accent);transition:fill 420ms}
+.teddy-eye-open{transform-box:fill-box;transform-origin:center;animation:teddyBlink 4.6s ease-in-out infinite;transition:opacity 220ms,transform 220ms}
+.teddy-eye-closed{opacity:0;transition:opacity 220ms}
+.teddy-paw-left,.teddy-paw-right{transform-box:fill-box;transform-origin:center;transition:transform 280ms cubic-bezier(.2,0,0,1)}
+.teddy-cover-eyes .teddy-eye-open{opacity:0;transform:scaleY(.1);animation:none}
+.teddy-cover-eyes .teddy-eye-closed{opacity:1}
+.teddy-cover-eyes .teddy-paw-left{transform:translate(14px,-38px) rotate(-14deg)}
+.teddy-cover-eyes .teddy-paw-right{transform:translate(-14px,-38px) rotate(14deg)}
+</style>
+</head>
+<body class="bg-black text-dark-on-surface font-body antialiased overflow-hidden">
+<div id="lamp-room" class="lamp-off relative h-screen w-screen overflow-hidden flex flex-col justify-between bg-black">
+
+  <header class="lamp-reveal relative z-10 w-full max-w-[1200px] mx-auto px-gutter-xl pt-3.5 pb-1.5 flex items-center justify-between shrink-0">
+    <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#141612] border border-dark-outline-variant/80 shadow-sm">
+      <span class="logo-badge w-7 h-7 text-[10px]" aria-hidden="true">CUI</span>
+      <div class="flex items-center gap-2 leading-none">
+        <span class="font-display text-[15px] font-semibold tracking-tight">CampusPulse CUI</span>
+        <span class="text-dark-outline">·</span>
+        <span class="font-mono text-[12px] font-medium text-dark-on-surface-variant">Sahiwal Campus</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 min-h-0 w-full max-w-[1200px] mx-auto px-gutter-xl py-1 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+    <!-- Lamp -->
+    <section class="lamp-stage lg:col-span-6 flex flex-col items-center justify-center">
+      <div class="relative w-full max-w-[400px] flex flex-col items-center">
+        <div class="lamp-motes pointer-events-none absolute inset-0" aria-hidden="true">
+          <span class="mote-1 absolute top-[34%] left-[34%] w-1.5 h-1.5 rounded-full" style="background:var(--lamp-accent)"></span>
+          <span class="mote-2 absolute top-[48%] left-[58%] w-1 h-1 rounded-full" style="background:var(--lamp-accent)"></span>
+          <span class="mote-3 absolute top-[58%] left-[28%] w-1.5 h-1.5 rounded-full" style="background:var(--lamp-accent)"></span>
+          <span class="mote-4 absolute top-[42%] left-[68%] w-1 h-1 rounded-full" style="background:var(--lamp-accent)"></span>
+          <span class="mote-5 absolute top-[66%] left-[50%] w-1 h-1 rounded-full" style="background:var(--lamp-accent)"></span>
+        </div>
+
+        <svg viewBox="0 0 360 370" class="w-full max-w-[265px] xl:max-w-[295px] max-h-[45vh] h-auto select-none" role="img" aria-label="Interactive designer standing lamp">
+          <defs>
+            <linearGradient id="coneGrad" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0%" style="stop-color:var(--lamp-accent)" stop-opacity="0.55"/><stop offset="50%" style="stop-color:var(--lamp-accent)" stop-opacity="0.18"/><stop offset="100%" style="stop-color:var(--lamp-accent)" stop-opacity="0"/></linearGradient>
+            <radialGradient id="floorGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" style="stop-color:var(--lamp-accent)" stop-opacity="0.58"/><stop offset="60%" style="stop-color:var(--lamp-accent)" stop-opacity="0.16"/><stop offset="100%" style="stop-color:var(--lamp-accent)" stop-opacity="0"/></radialGradient>
+            <radialGradient id="bulbGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" stop-color="#FAFAF1" stop-opacity="1"/><stop offset="45%" style="stop-color:var(--lamp-accent)" stop-opacity="0.92"/><stop offset="100%" style="stop-color:var(--lamp-accent)" stop-opacity="0"/></radialGradient>
+            <linearGradient id="shadeOuterGrad" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#353830"/><stop offset="48%" stop-color="#1E201B"/><stop offset="100%" stop-color="#11130F"/></linearGradient>
+            <linearGradient id="shadeInnerGrad" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0%" style="stop-color:var(--lamp-accent)" stop-opacity="0.35"/><stop offset="100%" stop-color="#181A15" stop-opacity="0.95"/></linearGradient>
+            <linearGradient id="stemMetalGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2A2C25"/><stop offset="35%" stop-color="#767A6D"/><stop offset="65%" stop-color="#4A4D42"/><stop offset="100%" stop-color="#1C1E19"/></linearGradient>
+            <linearGradient id="basePedestalGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3E4137"/><stop offset="100%" stop-color="#1A1C17"/></linearGradient>
+          </defs>
+          <ellipse class="lamp-floor-glow" cx="180" cy="340" rx="168" ry="24" fill="url(#floorGlow)"/>
+          <polygon class="lamp-cone" points="72,136 288,136 356,340 4,340" fill="url(#coneGrad)" style="transform-box:fill-box;transform-origin:top center"/>
+          <ellipse cx="180" cy="340" rx="64" ry="12" fill="#121410" opacity="0.7"/>
+          <path d="M122 334 C122 325, 238 325, 238 334 L232 340 C232 347, 128 347, 128 340 Z" fill="url(#basePedestalGrad)" stroke="#686C5E" stroke-width="1.2"/>
+          <ellipse cx="180" cy="329" rx="44" ry="7" fill="#292B25" stroke="#8E9284" stroke-width="1"/>
+          <ellipse cx="180" cy="327" rx="22" ry="3.5" style="fill:var(--lamp-accent)" opacity="0.75"/>
+          <rect x="175" y="132" width="10" height="196" rx="4" fill="url(#stemMetalGrad)"/>
+          <rect x="172" y="232" width="16" height="6" rx="3" fill="#2A2C25" stroke="#8E9284" stroke-width="0.9"/>
+          <rect x="173" y="318" width="14" height="10" rx="3" fill="#2A2C25" stroke="#8E9284" stroke-width="1"/>
+          <circle class="lamp-bulb-glow" cx="180" cy="140" r="34" fill="url(#bulbGlow)"/>
+          <ellipse class="lamp-bulb-glow" cx="180" cy="136" rx="20" ry="11" fill="#FAFAF1"/>
+          <ellipse cx="180" cy="134" rx="122" ry="14" fill="url(#shadeInnerGrad)" stroke="#686C5E" stroke-width="1.2"/>
+          <path d="M56 134 C56 44, 304 44, 304 134 C250 124, 110 124, 56 134 Z" fill="url(#shadeOuterGrad)" stroke="#8E9284" stroke-width="1.6"/>
+          <path d="M90 129 C96 72, 148 56, 180 56" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" stroke-linecap="round"/>
+          <path d="M62 133 C112 124, 248 124, 298 133" fill="none" style="stroke:var(--lamp-accent)" stroke-width="1.8" stroke-opacity="0.65"/>
+          <path d="M158 55 C160 44, 200 44, 202 55 Z" fill="#2A2C25" stroke="#8E9284" stroke-width="1.2"/>
+          <rect x="170" y="38" width="20" height="8" rx="4" style="fill:var(--lamp-accent)" stroke="#1E201B" stroke-width="1"/>
+          <circle cx="180" cy="34" r="4" fill="#8E9284"/>
+          <g id="lamp-cord-group" class="cursor-pointer" onclick="toggleLamp()" role="button" tabindex="0" aria-label="Pull lamp cord to cycle lamp colors or turn off" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLamp();}">
+            <rect x="220" y="130" width="44" height="104" fill="transparent"/>
+            <line x1="242" y1="130" x2="242" y2="194" stroke="#D5D7CC" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="242" cy="144" r="2.2" fill="#E3E3DA"/><circle cx="242" cy="156" r="2.2" fill="#E3E3DA"/><circle cx="242" cy="168" r="2.2" fill="#E3E3DA"/><circle cx="242" cy="180" r="2.2" fill="#E3E3DA"/>
+            <path d="M242 192 C249 200, 250 212, 242 216 C234 212, 235 200, 242 192 Z" style="fill:var(--lamp-accent)" stroke="#1E201B" stroke-width="1.3"/>
+            <circle cx="242" cy="206" r="2.4" fill="#FAFAF1" opacity="0.65"/>
+          </g>
+        </svg>
+
+        <div class="lamp-reveal flex flex-col items-center text-center gap-1.5 mt-1">
+          <h1 class="font-display text-headline-lg text-balance">Campus Complaint &amp; Maintenance Desk</h1>
+          <p class="font-body text-body-md text-dark-on-surface-variant max-w-[360px]">Classrooms · Laboratories · Furniture · Electricity · Internet Connectivity</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teddy + Login card -->
+    <section class="lamp-reveal lg:col-span-6 flex justify-center lg:justify-end">
+      <div class="w-full max-w-[420px] flex flex-col items-center">
+        <div class="relative z-20 -mb-10 w-[84px] h-[84px] rounded-full bg-dark-surface-container-low border-2 overflow-hidden flex items-center justify-center shadow-xl shrink-0" style="border-color:var(--lamp-accent);transition:border-color 420ms">
+          <svg id="teddy-bear" viewBox="0 0 128 128" class="w-[84px] h-[84px] select-none shrink-0" role="img" aria-label="Animated teddy bear watching login">
+            <circle cx="30" cy="34" r="16" class="teddy-fur-dark-fill" stroke="#1E201B" stroke-width="1.6"/><circle cx="30" cy="34" r="9" class="teddy-muzzle-fill"/>
+            <circle cx="98" cy="34" r="16" class="teddy-fur-dark-fill" stroke="#1E201B" stroke-width="1.6"/><circle cx="98" cy="34" r="9" class="teddy-muzzle-fill"/>
+            <circle cx="64" cy="66" r="40" class="teddy-fur-fill" stroke="#1E201B" stroke-width="1.6"/>
+            <ellipse cx="38" cy="73" rx="7" ry="4.2" class="teddy-cheek-fill" opacity="0.72"/><ellipse cx="90" cy="73" rx="7" ry="4.2" class="teddy-cheek-fill" opacity="0.72"/>
+            <ellipse cx="64" cy="75" rx="19" ry="13.5" class="teddy-muzzle-fill"/>
+            <ellipse cx="64" cy="69" rx="6.5" ry="4.5" fill="#1E201B"/><ellipse cx="62" cy="67.7" rx="1.8" ry="0.9" fill="#FAFAF1" opacity="0.6"/>
+            <path d="M56 78 Q64 84 72 78" fill="none" stroke="#1E201B" stroke-width="2.2" stroke-linecap="round"/>
+            <g class="teddy-eye-open"><circle cx="48" cy="59" r="5.2" fill="#1E201B"/><circle cx="46.4" cy="57.4" r="1.8" fill="#FAFAF1"/><circle cx="80" cy="59" r="5.2" fill="#1E201B"/><circle cx="78.4" cy="57.4" r="1.8" fill="#FAFAF1"/></g>
+            <g class="teddy-eye-closed"><path d="M42 59 Q48 65 54 59" fill="none" stroke="#1E201B" stroke-width="2.5" stroke-linecap="round"/><path d="M74 59 Q80 65 86 59" fill="none" stroke="#1E201B" stroke-width="2.5" stroke-linecap="round"/></g>
+            <polygon points="52,102 64,108 52,114" class="teddy-accent-fill" stroke="#1E201B" stroke-width="1.2" stroke-linejoin="round"/>
+            <polygon points="76,102 64,108 76,114" class="teddy-accent-fill" stroke="#1E201B" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="64" cy="108" r="4.2" class="teddy-accent-fill" stroke="#1E201B" stroke-width="1.4"/>
+            <g class="teddy-paw-left"><ellipse cx="32" cy="100" rx="14" ry="11" class="teddy-fur-fill" stroke="#1E201B" stroke-width="1.6"/><ellipse cx="32" cy="100" rx="7.5" ry="5.5" class="teddy-muzzle-fill"/></g>
+            <g class="teddy-paw-right"><ellipse cx="96" cy="100" rx="14" ry="11" class="teddy-fur-fill" stroke="#1E201B" stroke-width="1.6"/><ellipse cx="96" cy="100" rx="7.5" ry="5.5" class="teddy-muzzle-fill"/></g>
+          </svg>
+        </div>
+
+        <article class="lamp-card w-full rounded-lg border px-gutter-lg pb-gutter-lg pt-12 shadow-2xl flex flex-col gap-gutter-md">
+          <div role="tablist" aria-label="Choose your role or register" class="p-1 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant grid grid-cols-3 gap-1">
+            <button role="tab" id="l-tab-student" type="button" aria-selected="true" onclick="selectLampRole('student')" class="lamp-accent-bg px-2 py-1.5 rounded font-label text-label-md inline-flex items-center justify-center gap-1"><svg class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>Student</span></button>
+            <button role="tab" id="l-tab-admin" type="button" aria-selected="false" onclick="selectLampRole('admin')" class="px-2 py-1.5 rounded bg-transparent text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center justify-center gap-1"><svg class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/></svg><span>Admin</span></button>
+            <button role="tab" id="l-tab-register" type="button" aria-selected="false" onclick="selectLampRole('register')" class="px-2 py-1.5 rounded bg-transparent text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center justify-center gap-1"><svg class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M20 8v6M17 11h6"/></svg><span>Register</span></button>
+          </div>
+
+          <header class="flex flex-col gap-0.5 text-center">
+            <h2 id="l-card-title" class="font-headline text-headline-md">Welcome Back</h2>
+            <p id="l-card-subtitle" class="font-body text-body-md text-dark-on-surface-variant">Sign in to report or manage COMSATS Sahiwal faults</p>
+          </header>
+
+          <p id="login-status-text" hidden class="text-center text-xs text-dark-on-surface-variant"></p>
+          <script id="flash-data" type="application/json">{{ get_flashed_messages(with_categories=true)|tojson }}</script>
+
+          <!-- Student -->
+          <form id="l-panel-student" role="tabpanel" class="flex flex-col gap-2.5" method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="login_as" value="student">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Registration Number</span>
+              <div class="relative flex items-center">
+              <input id="l-student-id" name="identifier" type="text" required value="{{ identifier or '' }}" placeholder="CUI/FA23-BSE-042/SWL or email" class="fld font-mono"></div></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Portal Password</span>
+              <div class="relative flex items-center">
+              <input id="l-student-pw" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" onfocus="coverTeddyEyes(true)" onblur="coverTeddyEyes(false)" class="fld"></div></label>
+            <button type="submit" class="lamp-accent-bg mt-1 w-full h-[38px] rounded font-label text-label-md inline-flex items-center justify-center gap-1.5 shadow-md hover:opacity-95 active:scale-[0.99] transition"><span>Sign In as Student</span><svg class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+
+          <!-- Admin -->
+          <form id="l-panel-admin" role="tabpanel" hidden class="flex flex-col gap-2.5" method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="login_as" value="admin">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Staff Email</span>
+              <div class="relative flex items-center">
+              <input id="l-admin-id" name="identifier" type="email" required placeholder="admin@cuisahiwal.edu.pk" class="fld font-mono"></div></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Admin Password</span>
+              <div class="relative flex items-center">
+              <input id="l-admin-pw" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" onfocus="coverTeddyEyes(true)" onblur="coverTeddyEyes(false)" class="fld"></div></label>
+            <button type="submit" class="lamp-accent-bg mt-1 w-full h-[38px] rounded font-label text-label-md inline-flex items-center justify-center gap-1.5 shadow-md hover:opacity-95 active:scale-[0.99] transition"><span>Sign In as Admin</span><svg class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+
+          <!-- Register -->
+          <form id="l-panel-register" role="tabpanel" hidden class="flex flex-col gap-2.5" method="POST" action="{{ url_for('register') }}">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Full Name</span>
+                <div class="relative flex items-center">
+                <input id="l-reg-name" name="full_name" type="text" required placeholder="Saher" class="fld"></div></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Registration No.</span>
+                <div class="relative flex items-center">
+                <input id="l-reg-id" name="reg_no" type="text" required placeholder="FA23-BSE-042" class="fld font-mono"></div></label>
+            </div>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Email</span>
+              <div class="relative flex items-center">
+              <input id="l-reg-email" name="email" type="email" required placeholder="you@cuisahiwal.edu.pk" class="fld font-mono"></div></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Create Password (min 6)</span>
+              <div class="relative flex items-center">
+              <input id="l-reg-pw" name="password" type="password" minlength="6" required autocomplete="new-password" placeholder="••••••••" onfocus="coverTeddyEyes(true)" onblur="coverTeddyEyes(false)" class="fld"></div></label>
+            <button type="submit" class="lamp-accent-bg mt-1 w-full h-[38px] rounded font-label text-label-md inline-flex items-center justify-center gap-1.5 shadow-md hover:opacity-95 active:scale-[0.99] transition"><span>Create Student Account</span><svg class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="m17 11 2 2 4-4"/></svg></button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Not registered modal -->
+  <div id="not-registered-modal" hidden role="dialog" aria-modal="true" aria-labelledby="unreg-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4">
+    <div class="w-full max-w-[380px] rounded-lg border border-dark-outline-variant bg-[#141612] p-5 shadow-2xl flex flex-col gap-3.5 text-center">
+      <div class="mx-auto w-11 h-11 rounded-full bg-dark-secondary/15 border border-dark-secondary/40 flex items-center justify-center text-dark-secondary"><svg class="ic text-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="m18 8 5 5M23 8l-5 5"/></svg></div>
+      <div class="flex flex-col gap-1">
+        <h3 id="unreg-modal-title" class="font-headline text-headline-md">Student Not Registered</h3>
+        <p id="unreg-modal-msg" class="font-body text-body-md text-dark-on-surface-variant">This registration number is not registered yet. Please register your account first.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeNotRegisteredModal()" class="h-[36px] rounded border border-dark-outline-variant bg-dark-surface-container text-label-md font-label hover:bg-dark-surface-container-high transition">Close</button>
+        <button type="button" onclick="goToRegisterFromModal()" class="lamp-accent-bg h-[36px] rounded text-label-md font-label inline-flex items-center justify-center gap-1 transition"><span>Register Now</span><svg class="ic text-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M20 8v6M17 11h6"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="lamp-reveal relative z-10 w-full max-w-[1200px] mx-auto px-gutter-xl pb-3 pt-1.5 flex items-center justify-center sm:justify-start shrink-0">
+    <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-md bg-[#141612]/90 border border-dark-outline-variant/60 text-xs text-dark-on-surface-variant">
+      <span class="logo-badge w-4 h-4 text-[6px]" aria-hidden="true">CUI</span>
+      <span class="font-medium text-dark-on-surface/90">COMSATS University Islamabad</span><span class="text-dark-outline">—</span>
+      <span class="font-mono text-[11.5px]">Sahiwal Campus</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ---------- Lamp pull sound ----------
+  let audioCtx = null;
+  function playLampPullSound() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      [['triangle',1650,520,0.28,0,0.03],['square',980,240,0.32,0.035,0.085]].forEach(([type,f0,f1,vol,t0,t1]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f0, now + t0);
+        o.frequency.exponentialRampToValueAtTime(f1, now + t1 - 0.005);
+        g.gain.setValueAtTime(vol, now + t0);
+        g.gain.exponentialRampToValueAtTime(0.001, now + t1 - 0.002);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + t0); o.stop(now + t1);
+      });
+    } catch (e) {}
+  }
+
+  // ---------- Lamp state: 0 off, 1 olive, 2 blue, 3 golden ----------
+  let lampState = 0;
+  function toggleLamp() {
+    playLampPullSound();
+    const room = document.getElementById('lamp-room');
+    const cord = document.getElementById('lamp-cord-group');
+    cord.classList.remove('cord-pulling'); void cord.offsetWidth; cord.classList.add('cord-pulling');
+    lampState = (lampState + 1) % 4;
+    room.classList.remove('lamp-off', 'lamp-color-2', 'lamp-color-3');
+    if (lampState === 0) room.classList.add('lamp-off');
+    else if (lampState === 2) room.classList.add('lamp-color-2');
+    else if (lampState === 3) room.classList.add('lamp-color-3');
+  }
+
+  // ---------- Tabs ----------
+  function selectLampRole(role, keepStatus = false) {
+    const titleEl = document.getElementById('l-card-title');
+    const subtitleEl = document.getElementById('l-card-subtitle');
+    if (!keepStatus) document.getElementById('login-status-text').hidden = true;
+    ['student', 'admin', 'register'].forEach((r) => {
+      const tab = document.getElementById(`l-tab-${r}`);
+      const active = r === role;
+      tab.setAttribute('aria-selected', active);
+      document.getElementById(`l-panel-${r}`).hidden = !active;
+      tab.classList.toggle('lamp-accent-bg', active);
+      tab.classList.toggle('bg-transparent', !active);
+      tab.classList.toggle('text-dark-on-surface-variant', !active);
+    });
+    const copy = {
+      register: ['Create Student Account', 'Register with your COMSATS Sahiwal ID to submit faults'],
+      admin: ['Admin Portal', 'Sign in to review & resolve campus maintenance tickets'],
+      student: ['Welcome Back', 'Sign in to report or manage COMSATS Sahiwal faults']
+    }[role];
+    titleEl.textContent = copy[0];
+    subtitleEl.textContent = copy[1];
+  }
+
+  function coverTeddyEyes(cover) {
+    const t = document.getElementById('teddy-bear');
+    if (t) t.classList.toggle('teddy-cover-eyes', cover);
+  }
+
+  function showStatus(text) {
+    const el = document.getElementById('login-status-text');
+    el.textContent = text;
+    el.hidden = false;
+  }
+
+  // ---------- Not-registered modal ----------
+  function openNotRegisteredModal(msg) {
+    document.getElementById('unreg-modal-msg').textContent = msg;
+    document.getElementById('not-registered-modal').hidden = false;
+  }
+  function closeNotRegisteredModal() { document.getElementById('not-registered-modal').hidden = true; }
+  function goToRegisterFromModal() {
+    const val = document.getElementById('l-student-id').value.trim();
+    closeNotRegisteredModal();
+    selectLampRole('register');
+    if (val && !val.includes('@')) document.getElementById('l-reg-id').value = val;
+    if (val && val.includes('@')) document.getElementById('l-reg-email').value = val;
+  }
+
+  // ---------- Start-up: show messages from Flask, open the right tab ----------
+  (function init() {
+    let flashes = [];
+    try { flashes = JSON.parse(document.getElementById('flash-data').textContent) || []; } catch (e) {}
+    const startTab = '{{ active_tab or "student" }}';
+
+    // Switch the lamp on automatically when there is something to show
+    if (flashes.length) {
+      lampState = 1;
+      document.getElementById('lamp-room').classList.remove('lamp-off');
+    }
+    selectLampRole(startTab, true);
+
+    flashes.forEach(([category, message]) => {
+      if (category === 'unregistered') openNotRegisteredModal(message);
+      else showStatus(message);
+    });
+  })();
+</script>
+</body>
+</html>

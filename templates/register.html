@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register — CampusPulse CUI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}">
+<style>
+  .ic{width:1em;height:1em;display:inline-block;vertical-align:-.125em}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0A0C08}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .box{background:#11140E;border:1px solid #282D22;border-radius:8px}
+  .inp{width:100%;height:38px;padding:0 12px;border-radius:6px;border:1px solid #282D22;background:#070805;color:#E3E5DD;font-size:13px;outline:none}
+  .inp:focus{border-color:#B7D98B;box-shadow:none}
+  .inp::placeholder{color:rgba(164,169,155,.6)}
+</style>
+</head>
+<body class="text-[#E3E5DD] antialiased min-h-dvh flex flex-col">
+<header class="px-6 py-3 border-b border-[#282D22] flex flex-wrap items-center justify-between gap-3 shrink-0">
+  <div class="leading-tight">
+    <div class="text-[14px] font-semibold">CampusPulse CUI</div>
+    <div class="mono text-[11px] text-[#A4A99B]">COMSATS University Islamabad, Sahiwal Campus</div>
+  </div>
+  <span class="mono text-[11px] px-3 py-1 rounded-md box text-[#A4A99B]">Fall 2026</span>
+</header>
+
+<main class="flex-1 flex items-center justify-center px-5 py-6">
+  <div class="box w-full max-w-[420px] p-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="text-[12.5px] px-3 py-2 rounded-md mb-2 border {{ 'border-[#2C5222] bg-[#193014] text-[#8CD976]' if category == 'success' else 'border-[#5A2A24] bg-[#2A1512] text-[#FF8A7A]' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <h1 class="text-[20px] font-bold">Student Registration</h1>
+    <p class="text-[12.5px] text-[#A4A99B] mb-4">Create your campus portal account</p>
+
+    <form method="POST" action="{{ url_for('register') }}" class="flex flex-col gap-3">
+      <label class="flex flex-col gap-1 text-[12px] font-semibold">Full Name
+        <input type="text" name="full_name" class="inp" placeholder="Muhammad Ali" required maxlength="80"></label>
+      <label class="flex flex-col gap-1 text-[12px] font-semibold">Registration No.
+        <input type="text" name="reg_no" class="inp mono" placeholder="CUI/FA23-BSE-001/SWL" required maxlength="40"></label>
+      <label class="flex flex-col gap-1 text-[12px] font-semibold">Email
+        <input type="email" name="email" class="inp" placeholder="you@cuisahiwal.edu.pk" required maxlength="100"></label>
+      <label class="flex flex-col gap-1 text-[12px] font-semibold">Password (min 6 characters)
+        <div class="relative">
+          <input type="password" name="password" id="regPassword" class="inp !pr-10" minlength="6" placeholder="Create password" required autocomplete="new-password">
+          <button type="button" id="toggleRegPassword" aria-label="Show password" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#A4A99B] hover:text-[#E3E5DD]">
+            <svg id="eyeOn" class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg id="eyeOff" hidden class="ic text-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>
+          </button>
+        </div></label>
+      <button type="submit" class="h-10 mt-1 rounded-md bg-[#B7D98B] text-[#1B3300] text-[13px] font-semibold"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M20 8v6M17 11h6"/></svg> Register Account</button>
+    </form>
+
+    <p class="mt-4 text-center text-[12px] text-[#A4A99B]">Already registered? <a href="{{ url_for('login') }}" class="text-[#B7D98B] font-semibold hover:underline">Sign in</a></p>
+  </div>
+</main>
+
+<footer class="px-6 py-2 border-t border-[#282D22] text-[11.5px] text-[#A4A99B] shrink-0">
+  CSE-494 Software Project Management · COMSATS University Islamabad, Sahiwal Campus
+</footer>
+
+<script>
+  const pw = document.getElementById("regPassword");
+  document.getElementById("toggleRegPassword").addEventListener("click", () => {
+    const hidden = pw.type === "password";
+    pw.type = hidden ? "text" : "password";
+    document.getElementById("eyeOn").hidden = hidden;
+    document.getElementById("eyeOff").hidden = !hidden;
+  });
+</script>
+</body>
+</html>
