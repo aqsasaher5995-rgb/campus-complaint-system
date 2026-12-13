@@ -10,6 +10,9 @@
   .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
   .stat .ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);flex-shrink:0}
   .cmp{position:relative;border-radius:10px;background:#171A13;border:1px solid #282D22;padding:8px 12px 8px 15px;transition:border-color .2s,background .2s,transform .2s}
+  .cmp-pending{--c:#FF8A7A}
+  .cmp-in-progress{--c:#D8B4FE}
+  .cmp-resolved{--c:#8CD976}
   .cmp::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
   .cmp:hover{border-color:#3B4132;background:#1A1D16;transform:translateX(2px)}
   .dash-grid{row-gap:20px}
@@ -77,7 +80,7 @@
     </div>
     <div class="no-sb flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 max-h-[60vh] fit-mh">
       {% for c in complaints %}
-      <div class="cmp" style="--c:{{ accent[c['status']] }}">
+      <div class="cmp cmp-{{ c['status']|lower|replace(' ', '-') }}">
         <div class="flex items-center justify-between gap-2">
           <span class="mono text-[12px] text-[#A4A99B]">CMP-{{ '%04d'|format(c['complaint_id']) }} · {{ c['category'] }}</span>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ badge[c['status']] }}"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{{ c['status'] }}</span>
